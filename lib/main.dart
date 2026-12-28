@@ -47,6 +47,7 @@ class pageAccueil extends StatelessWidget {
           const PartieTitre(),
           const PartieTexte(),
           const PartieIcone(),
+          const PartieJaime(),
           const Expanded(child: PartieRubrique()),
         ],
       ),
@@ -190,7 +191,7 @@ class _ActionIcone extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────
-// Widget 4 : Deux rubriques côte à côte
+// Widget 4 : Deux rubriques côte à côte (v4.2 - avec titres)
 // ─────────────────────────────────────────────
 class PartieRubrique extends StatelessWidget {
   const PartieRubrique({super.key});
@@ -201,9 +202,19 @@ class PartieRubrique extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
       child: Row(
         children: const [
-          Expanded(child: _CarteRubrique(image: 'assets/images/rubrique_societe.jpg')),
+          Expanded(
+            child: _CarteRubrique(
+              image: 'assets/images/rubrique_societe.jpg',
+              titre: 'Société',
+            ),
+          ),
           SizedBox(width: 10),
-          Expanded(child: _CarteRubrique(image: 'assets/images/rubrique_culture.jpg')),
+          Expanded(
+            child: _CarteRubrique(
+              image: 'assets/images/rubrique_culture.jpg',
+              titre: 'Culture',
+            ),
+          ),
         ],
       ),
     );
@@ -212,18 +223,87 @@ class PartieRubrique extends StatelessWidget {
 
 class _CarteRubrique extends StatelessWidget {
   final String image;
+  final String titre;
 
-  const _CarteRubrique({required this.image});
+  const _CarteRubrique({required this.image, required this.titre});
 
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(10),
-      child: Image.asset(
-        image,
-        height: 110,
-        width: double.infinity,
-        fit: BoxFit.cover,
+      child: Stack(
+        children: [
+          Image.asset(
+            image,
+            height: 110,
+            width: double.infinity,
+            fit: BoxFit.cover,
+          ),
+          Positioned(
+            bottom: 0,
+            left: 0,
+            right: 0,
+            child: Container(
+              color: Colors.black54,
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              child: Text(
+                titre,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+// Widget 5 : Bouton J'aime (v4.2 - nouveau)
+// ─────────────────────────────────────────────
+class PartieJaime extends StatefulWidget {
+  const PartieJaime({super.key});
+
+  @override
+  State<PartieJaime> createState() => _PartieJaimeState();
+}
+
+class _PartieJaimeState extends State<PartieJaime> {
+  int _likes = 0;
+  bool _liked = false;
+
+  void _toggleLike() {
+    setState(() {
+      _liked = !_liked;
+      _likes += _liked ? 1 : -1;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: Row(
+        children: [
+          GestureDetector(
+            onTap: _toggleLike,
+            child: Icon(
+              _liked ? Icons.favorite : Icons.favorite_border,
+              color: Colors.pink,
+              size: 26,
+            ),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            '$_likes J\'aime',
+            style: const TextStyle(fontSize: 14, color: Colors.black87),
+          ),
+        ],
       ),
     );
   }
